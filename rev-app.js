@@ -18,6 +18,10 @@ function esc(s) {
 function norm(s) {
   return String(s).toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").replace(/[.,!?;:]$/, "").trim();
 }
+/* مقارنة عادلة: علامات الترقيم والمسافات وحالة الحروف مش بتأثر على الدرجة */
+function sqz(s){return String(s==null?"":s).toLowerCase().replace(/[\u2019\u2018\u201c\u201d`\u00b4]/g,"").replace(/[^0-9a-z\u0600-\u06FF]+/g,"")}
+function sqzEq(a,b){var x=sqz(a);return !!x&&x===sqz(b)}
+
 function starsFor(id) {
   const u = S.units[id];
   if (!u || !u.total) return 0;
@@ -281,10 +285,10 @@ function checkAnswer() {
   } else if (it.type === "type") {
     const v = norm(Q.typed);
     if (!v) return;
-    ok = it.a.some(x => norm(x) === v);
+    ok = it.a.some(x => norm(x) === v || sqzEq(x, Q.typed));
   } else if (it.type === "order") {
     if (!Q.chosen.length) return;
-    ok = norm(Q.chosen.map(k => it.words[k]).join(" ")) === norm(it.a);
+    ok = norm(Q.chosen.map(k => it.words[k]).join(" ")) === norm(it.a) || sqzEq(Q.chosen.map(k => it.words[k]).join(" "), it.a);
   }
   Q.answered = true;
   Q.ok = ok;
